@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>黒薔薇ゴシックロリータ沼検定</title>
+<style>
+  :root{
+    --bg:#09060d;
+    --panel:#15101d;
+    --panel2:#21162d;
+    --ink:#f7edf9;
+    --muted:#bca9c7;
+    --accent:#d7b3ff;
+    --accent2:#ff77c8;
+    --bad:#ff6b7a;
+    --good:#80ffc2;
+    --gold:#f5d37b;
+    --line:rgba(255,255,255,.13);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--ink);
+    font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(179,89,255,.22), transparent 28%),
+      radial-gradient(circle at 80% 20%, rgba(255,56,162,.18), transparent 30%),
+      linear-gradient(135deg,#050308,#160b20 55%,#08030b);
+    overflow-x:hidden;
+  }
+  .lace{
+    position:fixed; inset:0; pointer-events:none; opacity:.12;
+    background-image:
+      radial-gradient(circle at 12px 12px, transparent 8px, #fff 8.5px, transparent 9px),
+      radial-gradient(circle at 36px 12px, transparent 8px, #fff 8.5px, transparent 9px);
+    background-size:48px 24px;
+    mask-image:linear-gradient(to bottom,#000 0 50px, transparent 160px);
+  }
+  header{
+    padding:28px 14px 16px;
+    text-align:center;
+  }
+  h1{
+    margin:0;
+    font-size:clamp(24px,6vw,52px);
+    letter-spacing:.04em;
+    text-shadow:0 0 22px rgba(215,179,255,.5);
+  }
+  .subtitle{
+    color:var(--muted);
+    margin-top:8px;
+    line-height:1.7;
+    font-size:14px;
+  }
+  .wrap{
+    width:min(980px,94vw);
+    margin:0 auto 50px;
+  }
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
+    border:1px solid var(--line);
+    border-radius:24px;
+    padding:20px;
+    box-shadow:0 18px 60px rgba(0,0,0,.42);
+    backdrop-filter:blur(8px);
+  }
+  .screen{display:none}
+  .screen.active{display:block}
+  .hero{
+    display:grid;
+    gap:16px;
+    grid-template-columns:1.15fr .85fr;
+    align-items:stretch;
+  }
+  @media(max-width:760px){.hero{grid-template-columns:1fr}}
+  .rules{
+    background:rgba(0,0,0,.2);
+    border:1px dashed rgba(255,255,255,.18);
+    border-radius:18px;
+    padding:16px;
+    line-height:1.75;
+  }
+  .gothic-doll{
+    min-height:260px;
+    border-radius:20px;
+    background:
+      radial-gradient(circle at 50% 22%, #f5dce8 0 28px, transparent 29px),
+      radial-gradient(circle at 42% 19%, #17101f 0 18px, transparent 19px),
+      radial-gradient(circle at 58% 19%, #17101f 0 18px, transparent 19px),
+      radial-gradient(circle at 50% 48%, #120b18 0 78px, transparent 79px),
+      radial-gradient(circle at 50% 73%, #1e122a 0 105px, transparent 106px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 3px, transparent 3px 18px),
+      linear-gradient(160deg,#21142e,#0c0711);
+    border:1px solid rgba(255,255,255,.12);
+    position:relative;
+    overflow:hidden;
+  }
+  .gothic-doll:before{
+    content:"JSK? OP?\\A いや、まず襟ぐりから尋問ですわ。";
+    white-space:pre;
+    position:absolute; left:18px; bottom:18px;
+    color:#fff;
+    font-weight:800;
+    text-shadow:0 2px 10px #000;
+    font-size:18px;
+  }
+  .btn{
+    border:0;
+    border-radius:16px;
+    padding:13px 18px;
+    font-weight:800;
+    color:#170d1d;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    cursor:pointer;
+    box-shadow:0 10px 24px rgba(255,119,200,.22);
+    transition:.15s transform,.15s filter;
+    touch-action:manipulation;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{
+    background:rgba(255,255,255,.08);
+    color:var(--ink);
+    border:1px solid var(--line);
+    box-shadow:none;
+  }
+  .topbar{
+    display:flex; gap:10px; align-items:center; justify-content:space-between;
+    margin-bottom:16px; flex-wrap:wrap;
+  }
+  .pill{
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:8px 12px;
+    color:var(--muted);
+    background:rgba(0,0,0,.22);
+    font-size:13px;
+  }
+  .meter{
+    height:12px;
+    background:rgba(255,255,255,.08);
+    border-radius:999px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.12);
+  }
+  .bar{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--accent2),var(--accent),var(--gold));
+    transition:.25s width;
+  }
+  .question{
+    font-size:clamp(18px,4vw,28px);
+    line-height:1.55;
+    margin:16px 0 12px;
+    font-weight:900;
+  }
+  .flavor{
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.65;
+    margin-bottom:16px;
+  }
+  .tags{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px}
+  .tag{
+    font-size:12px;
+    border:1px solid rgba(215,179,255,.35);
+    color:#e8d6ff;
+    padding:5px 8px;
+    border-radius:999px;
+    background:rgba(215,179,255,.08);
+  }
+  .choices{
+    display:grid;
+    gap:10px;
+  }
+  .choice{
+    width:100%;
+    text-align:left;
+    border:1px solid rgba(255,255,255,.14);
+    background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.035));
+    color:var(--ink);
+    padding:14px 14px;
+    border-radius:16px;
+    cursor:pointer;
+    line-height:1.55;
+    font-weight:700;
+    touch-action:manipulation;
+  }
+  .choice:hover{border-color:rgba(215,179,255,.55)}
+  .choice.correct{
+    background:linear-gradient(135deg,rgba(128,255,194,.28),rgba(128,255,194,.08));
+    border-color:rgba(128,255,194,.65);
+  }
+  .choice.wrong{
+    background:linear-gradient(135deg,rgba(255,107,122,.28),rgba(255,107,122,.08));
+    border-color:rgba(255,107,122,.65);
+  }
+  .choice:disabled{cursor:default; opacity:.92}
+  .explain{
+    display:none;
+    margin-top:14px;
+    padding:14px;
+    border-radius:16px;
+    background:rgba(0,0,0,.27);
+    border:1px solid var(--line);
+    line-height:1.75;
+  }
+  .explain.show{display:block}
+  .judge{
+    font-size:20px;
+    font-weight:900;
+    margin-bottom:6px;
+  }
+  .nextrow{
+    display:flex;
+    justify-content:flex-end;
+    margin-top:14px;
+  }
+  .resultGrid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  @media(max-width:760px){.resultGrid{grid-template-columns:1fr}}
+  .scoreBig{
+    font-size:clamp(42px,12vw,92px);
+    margin:4px 0;
+    font-weight:1000;
+    color:var(--gold);
+    text-shadow:0 0 28px rgba(245,211,123,.25);
+  }
+  .rank{
+    font-size:24px;
+    font-weight:1000;
+    color:var(--accent);
+  }
+  details{
+    margin-top:14px;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:12px;
+    background:rgba(0,0,0,.2);
+  }
+  summary{cursor:pointer; font-weight:900}
+  .reviewItem{
+    border-top:1px solid var(--line);
+    padding:12px 0;
+    line-height:1.6;
+  }
+  .small{font-size:13px;color:var(--muted)}
+  .shake{animation:shake .32s}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-5px)}
+    75%{transform:translateX(5px)}
+  }
+</style>
+</head>
+<body>
+<div class="lace"></div>
+<header>
+  <h1>黒薔薇ゴシックロリータ沼検定</h1>
+  <div class="subtitle">
+    かわいい顔して、問題文は用語で殴ってきます。<br>
+    「なんとなく黒くてフリフリ」は、ここでは即・薔薇の肥料です。
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="start" class="screen active">
+    <div class="card hero">
+      <div>
+        <h2>ようこそ、漆黒の衣装部屋へ</h2>
+        <div class="rules">
+          <b>ルール</b><br>
+          ・全30問、4択式。<br>
+          ・選択肢は毎回シャッフル。似た用語を混ぜて推測しにくくしています。<br>
+          ・専門用語、素材、構造、コーデ作法、サブスタイル判定がごちゃ混ぜ。<br>
+          ・答えたあとに解説が出ます。間違えるほど沼の底が見えます。<br>
+          ・スマホでも押せるようにボタンを大きめにしています。
+        </div>
+        <p class="small">※ファッション文化としての「ゴシックロリータ」を扱う検定です。性的な内容はありません。</p>
+        <button class="btn" id="startBtn">黒い扉を開ける</button>
+        <button class="btn ghost" id="shuffleBtn">出題順を魔改造して開始</button>
+      </div>
+      <div class="gothic-doll" aria-label="ゴシックロリータ風の装飾イラスト"></div>
+    </div>
+  </section>
+
+  <section id="quiz" class="screen">
+    <div class="card" id="quizCard">
+      <div class="topbar">
+        <div class="pill" id="count">Q1 / 30</div>
+        <div class="pill" id="score">正解 0</div>
+        <div class="pill" id="streak">連続正解 0</div>
+      </div>
+      <div class="meter"><div class="bar" id="bar"></div></div>
+      <div class="tags" id="tags"></div>
+      <div class="question" id="question"></div>
+      <div class="flavor" id="flavor"></div>
+      <div class="choices" id="choices"></div>
+      <div class="explain" id="explain"></div>
+      <div class="nextrow">
+        <button class="btn" id="nextBtn" style="display:none;">次の黒薔薇へ</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" class="screen">
+    <div class="card">
+      <div class="resultGrid">
+        <div>
+          <div class="small">あなたの沼深度</div>
+          <div class="scoreBig" id="finalScore">0</div>
+          <div class="rank" id="rank"></div>
+          <p id="rankText" class="flavor"></p>
+          <button class="btn" id="retryBtn">もう一度、棺桶から起きる</button>
+          <button class="btn ghost" id="copyBtn">結果をコピー</button>
+        </div>
+        <div>
+          <h3>検定の嫌らしい仕掛け</h3>
+          <div class="rules">
+            ・「JSK」「OP」などの基本だけでなく、素材・レース・シルエット・小物・コーデ作法を横断。<br>
+            ・正解以外の選択肢も“ありそう”な単語にしてあります。<br>
+            ・説明文の雰囲気ではなく、服飾構造と用語の正確さで判定。<br>
+            ・ふざけた世界観ですが、中身はかなり真面目です。
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>回答レビューを見る</summary>
+        <div id="review"></div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<script>
+const masterQuestions = [
+  {
+    tags:["基礎用語","地雷回避"],
+    q:"ロリィタ服で「JSK」と略されるものとして、最も正確なのはどれ？",
+    flavor:"黒薔薇審問官「ジャンパーって言った瞬間、体育館に飛ばしますわ」",
+    a:"ジャンパースカート。ブラウスなどの上に重ねる袖なしワンピース型の主役服。",
+    choices:[
+      "ジャンパースカート。ブラウスなどの上に重ねる袖なしワンピース型の主役服。",
+      "ジャケット付きスカート。ボレロとスカートが必ず同素材で構成される礼装。",
+      "ジャボ付きシャツ。胸元のタイ状装飾を主役にしたトップス全般。",
+      "ジョイントスカート。ウエストで上下をファスナー接続する分割式ワンピース。"
+    ],
+    exp:"JSKはジャンパースカート。袖がないため、ブラウスやカットソーとの組み合わせが前提になりやすい用語です。OPはワンピースで、袖付き一体型のものを指すことが多いです。"
+  },
+  {
+    tags:["構造","OP/JSK"],
+    q:"ゴシックロリータ文脈で「OP」と呼ばれる服の説明として最も近いものは？",
+    flavor:"ここで『オープニング曲』を選ぶと、イントロだけで処刑されます。",
+    a:"ワンピース。袖や身頃を含めて一枚で着られる構造のドレス型アイテム。",
+    choices:[
+      "ワンピース。袖や身頃を含めて一枚で着られる構造のドレス型アイテム。",
+      "オーバーパニエ。通常のパニエの上に重ねる透ける外装スカート。",
+      "オーバープリント。柄の上からさらに別柄を重ねるプリント技法。",
+      "オーバープルーム。ヘッドドレスから垂れる羽根飾りの総称。"
+    ],
+    exp:"OPはOne Pieceの略。JSKより単体で成立しやすく、袖・襟・カフスなどデザイン要素が最初から組み込まれている場合が多いです。"
+  },
+  {
+    tags:["シルエット","超重要"],
+    q:"ロリィタのスカートで、裾周りをふくらませるために内側へ入れる代表的アイテムは？",
+    flavor:"黒の儀式における『下界から見えない主役』です。",
+    a:"パニエ。チュールなどでボリュームを出し、スカートのシルエットを支える。",
+    choices:[
+      "パニエ。チュールなどでボリュームを出し、スカートのシルエットを支える。",
+      "カノチェ。クラウンの低い帽子で、スカートの張りを作る芯材。",
+      "ジャボ。胸元に垂らす装飾で、裾周りを持ち上げる役割も兼ねる。",
+      "コルセットボーン。必ずスカート裾に縫い込む金属製ワイヤー。"
+    ],
+    exp:"パニエはスカートのふくらみを作る重要アイテム。ボリューム量や硬さにより、Aライン、ベルライン、カップケーキ型などの印象が変わります。"
+  },
+  {
+    tags:["シルエット","難問"],
+    q:"『ベルライン』の説明として最も正確なのはどれ？",
+    flavor:"ベルはベルでも、玄関チャイムではありません。帰ってくださいませ。",
+    a:"ウエスト付近から丸く広がり、釣鐘のような丸みを帯びたシルエット。",
+    choices:[
+      "ウエスト付近から丸く広がり、釣鐘のような丸みを帯びたシルエット。",
+      "腰下から直線的に落ち、裾だけが床へ向かって強く広がるシルエット。",
+      "前中心を短く、後ろ裾だけを極端に長くした非対称シルエット。",
+      "胸下切替から縦に細く落ちる、パニエを使わない修道服型シルエット。"
+    ],
+    exp:"ベルラインは釣鐘のような丸みのある形。Aラインは上から下へ比較的なだらかに広がる印象で、ベルラインとはニュアンスが異なります。"
+  },
+  {
+    tags:["シルエット","用語罠"],
+    q:"『Aライン』の説明として最も近いものはどれ？",
+    flavor:"Aを見た瞬間に数学の先生が出てきた方、まだ帰らないでください。",
+    a:"上部が比較的すっきりし、裾に向かってA字状に広がるシルエット。",
+    choices:[
+      "上部が比較的すっきりし、裾に向かってA字状に広がるシルエット。",
+      "全方向に均等な球体感を作る、短丈パニエ前提のシルエット。",
+      "ウエストから下をほぼ直線に落とし、膨らみを極力消すシルエット。",
+      "肩から裾まで同じ幅で落とす、ローブ型の箱状シルエット。"
+    ],
+    exp:"Aラインは名前の通りA字に広がる形。ゴシック寄りでは縦長で重厚な印象を出すため、ベルラインよりAラインが似合うデザインもあります。"
+  },
+  {
+    tags:["素材","レース"],
+    q:"『トーションレース』の説明として最も近いものは？",
+    flavor:"トーションビーム式サスペンションではありません。車検証をしまってください。",
+    a:"糸を組み合わせて作る細幅レースで、縁取りや切替に使われやすい。",
+    choices:[
+      "糸を組み合わせて作る細幅レースで、縁取りや切替に使われやすい。",
+      "化学的に布を溶かして刺繍だけを残す、重厚なモチーフレース。",
+      "布表面に短い繊維を植え付け、ベルベット風の柄を出す加工。",
+      "経糸と緯糸で凹凸柄を織り出す、地模様のある綿織物。"
+    ],
+    exp:"トーションレースは細幅で縁取りなどに多用されるレース。選択肢にはケミカルレース、フロッキー、ドビー織りの説明を混ぜています。"
+  },
+  {
+    tags:["素材","レース沼"],
+    q:"『ケミカルレース』の説明として最も正しいものは？",
+    flavor:"薬品っぽい名前ですが、着ると実験室ではなくお茶会に送られます。",
+    a:"基布を溶解・除去して刺繍部分を残すことで、独立した柄を作るレース。",
+    choices:[
+      "基布を溶解・除去して刺繍部分を残すことで、独立した柄を作るレース。",
+      "糸をねじりながら細幅に編み、綿の縁飾りとして使うレース。",
+      "網状のチュール地にプリントでレース柄をのせる廉価な柄布。",
+      "リボンを蛇腹状に折り、熱圧着で花柄を作る立体装飾。"
+    ],
+    exp:"ケミカルレースは刺繍後に土台を除去して柄だけを残すタイプ。厚みや存在感があり、モチーフとして使われることもあります。"
+  },
+  {
+    tags:["素材","布地"],
+    q:"『ゴブラン』生地の特徴として最も近いものは？",
+    flavor:"ゴブリンではありません。洞窟から出て、織機の前に立ちましょう。",
+    a:"タペストリー調の重厚な織柄を持ち、クラシカル・ゴシックな印象を作りやすい。",
+    choices:[
+      "タペストリー調の重厚な織柄を持ち、クラシカル・ゴシックな印象を作りやすい。",
+      "非常に薄く透ける平織り布で、パニエの内側だけに使う専用素材。",
+      "表面に短い毛羽があり、光沢と陰影が強いパイル織物の総称。",
+      "格子状の穴がある綿素材で、主に夏用ソックスに使うメッシュ地。"
+    ],
+    exp:"ゴブランは織り柄の存在感が強く、重厚・クラシカルな印象を作りやすい素材です。ベルベットやチュールとは性質が違います。"
+  },
+  {
+    tags:["素材","加工"],
+    q:"『フロッキープリント』の説明として最も近いものは？",
+    flavor:"黒薔薇審問官『毛羽立ちは罪ではありません。むしろ芸です』",
+    a:"短い繊維を接着させ、起毛したような立体感のある柄を作る加工。",
+    choices:[
+      "短い繊維を接着させ、起毛したような立体感のある柄を作る加工。",
+      "金属糸を織り込んで、布全体に硬い鎧状の張りを出す加工。",
+      "染料を抜いて白柄を出す抜染の一種で、起毛感は出ない加工。",
+      "レースの端を熱で溶かし、ほつれ止めと艶を同時に作る加工。"
+    ],
+    exp:"フロッキープリントは起毛感のある柄が特徴。ゴシック系では黒地に黒のフロッキーなど、光の角度で柄が見える表現にも使われます。"
+  },
+  {
+    tags:["小物","頭もの"],
+    q:"『ボンネット』の説明として最も近いものは？",
+    flavor:"車のボンネットを被ると、さすがに整備士ロリータです。",
+    a:"頭を覆う帽子型のヘッドアイテムで、つばやリボンがありクラシカルな印象を作る。",
+    choices:[
+      "頭を覆う帽子型のヘッドアイテムで、つばやリボンがありクラシカルな印象を作る。",
+      "細長い布をカチューシャ状にして頭頂に乗せる平たいレース飾り。",
+      "首元で結ぶ幅広の帯で、胸元のボリュームを調整する装飾。",
+      "袖口を覆う取り外し式の筒状パーツで、手首のレース量を増やすもの。"
+    ],
+    exp:"ボンネットは帽子型の頭もの。ヘッドドレスより立体的で、クラシカル・人形的な印象を強めます。"
+  },
+  {
+    tags:["小物","頭もの"],
+    q:"いわゆる『ヘッドドレス』の説明として最も近いものは？",
+    flavor:"頭に乗せた瞬間、語彙力がレース幅で測定されます。",
+    a:"レースやリボンを用いた頭部装飾で、カチューシャ型やリボン型などがある。",
+    choices:[
+      "レースやリボンを用いた頭部装飾で、カチューシャ型やリボン型などがある。",
+      "首から肩にかけて覆う取り外し式の大型襟で、必ず十字架を含む。",
+      "パニエの外側に重ねる短い装飾スカートで、裾を二段に見せる。",
+      "靴底の厚みによって身長を補正する、厚底靴のロリィタ専用名。"
+    ],
+    exp:"ヘッドドレスは広い頭部装飾の呼び名。長方形のレース飾りタイプの印象が強いですが、実際には形状の幅があります。"
+  },
+  {
+    tags:["襟","構造"],
+    q:"『ヨーク切替』の説明として最も近いものは？",
+    flavor:"ヨークシャーテリアではありません。犬はかわいいですが不正解です。",
+    a:"肩や胸上部に別布・別パーツの切替を置く構造で、装飾やシルエット調整に使われる。",
+    choices:[
+      "肩や胸上部に別布・別パーツの切替を置く構造で、装飾やシルエット調整に使われる。",
+      "袖口にだけ縫い込む硬い芯材で、カフスを円形に保つための部品。",
+      "スカート裾の内側に入れる輪状ワイヤーで、裾を水平に保つ構造。",
+      "首元から垂れる布飾りで、ネクタイとレースを一体化した装飾。"
+    ],
+    exp:"ヨーク切替は肩・胸上部などにある切替構造。ブラウス、OP、JSKの胸元デザインで見かけます。"
+  },
+  {
+    tags:["装飾","胸元"],
+    q:"『ジャボ』の説明として最も正しいものは？",
+    flavor:"ジャボジャボ洗うものではありません。洗濯表示を見てください。",
+    a:"胸元に垂らすフリル状・ネクタイ状の装飾で、クラシカルな雰囲気を作る。",
+    choices:[
+      "胸元に垂らすフリル状・ネクタイ状の装飾で、クラシカルな雰囲気を作る。",
+      "スカート内部に入れる硬質チュールで、裾を横へ押し広げる芯材。",
+      "背中の編み上げ紐を通す金属穴のことで、サイズ調整の要になる。",
+      "靴の甲部分に付くリボン台座で、シューズクリップを固定する部品。"
+    ],
+    exp:"ジャボは胸元装飾。ブラウスやアクセサリーとして使われ、ゴシック・クラシカル寄りのコーデで重厚感を加えます。"
+  },
+  {
+    tags:["縫製","サイズ調整"],
+    q:"『シャーリング』の説明として最も近いものは？",
+    flavor:"リングポンプのリングではありません。布が縮んで伸びるやつです。",
+    a:"ゴムなどで布を寄せ、伸縮性とギャザーを持たせる仕様。",
+    choices:[
+      "ゴムなどで布を寄せ、伸縮性とギャザーを持たせる仕様。",
+      "布端を細く三つ折りし、レースを見せずに始末する縫製。",
+      "接着芯を全面に貼って、身頃を硬く自立させる加工。",
+      "リボンを通すための金属穴を等間隔に打つ補強工程。"
+    ],
+    exp:"シャーリングはゴムなどを使って伸縮性を持たせる仕様。背面シャーリングはサイズ許容を広げるためによく使われます。"
+  },
+  {
+    tags:["縫製","背面"],
+    q:"背中の『編み上げ』が持つ主な役割として最も近いものは？",
+    flavor:"背中で黒魔術の契約書を締結しているわけではありません。",
+    a:"装飾性を出しつつ、身頃のフィット感をある程度調整する。",
+    choices:[
+      "装飾性を出しつつ、身頃のフィット感をある程度調整する。",
+      "パニエの硬さを変更するため、背中からチュール量を抜き差しする。",
+      "スカート丈を可変にするため、裾を背中まで引き上げる機構。",
+      "袖丈を自動調整するため、肩線の位置を移動させる紐構造。"
+    ],
+    exp:"編み上げは見た目の装飾だけでなく、多少のフィット調整にも使われます。ただし無限にサイズを変えられるわけではありません。"
+  },
+  {
+    tags:["ディテール","難問"],
+    q:"『ピンタック』の説明として最も正しいものは？",
+    flavor:"ピンでタックルするスポーツではありません。布に怒られます。",
+    a:"細い畝のように布をつまんで縫った装飾的なタック。",
+    choices:[
+      "細い畝のように布をつまんで縫った装飾的なタック。",
+      "安全ピンを見せるため、表地に直接配置するパンク装飾。",
+      "裾を丸く膨らませるため、パニエに入れる短い芯線。",
+      "襟先を尖らせるために差し込む取り外し式の金属プレート。"
+    ],
+    exp:"ピンタックは細いタックを縫って作る装飾。ブラウスの胸元や前立てに入ると、クラシカルな密度が出ます。"
+  },
+  {
+    tags:["装飾","シルエット"],
+    q:"『バッスル』の説明として最も近いものは？",
+    flavor:"バッスルを『バス停の親戚』と答えた方、終点は沼です。",
+    a:"後ろ腰や後ろスカート部分にボリュームや重なりを作る装飾・構造。",
+    choices:[
+      "後ろ腰や後ろスカート部分にボリュームや重なりを作る装飾・構造。",
+      "首元に付ける短い立ち襟で、十字架モチーフを必ず含む襟型。",
+      "靴底を二層にして、歩行時の音を軽減する厚底構造。",
+      "袖だけを取り外し可能にする、肩口の隠しファスナー仕様。"
+    ],
+    exp:"バッスルは後ろ側にボリュームやドレープ感を作るディテール。ヴィクトリアン調・クラシカルな印象と相性が良いです。"
+  },
+  {
+    tags:["色彩","ゴシック"],
+    q:"ゴシックロリータで『黒×白』配色を使う際、最もありがちな失敗として近いものは？",
+    flavor:"黒と白を入れれば勝ち、ではありません。カラスもペンギンも怒っています。",
+    a:"白レースや白小物の面積・質感が強すぎて、全体がメイド服風やコスプレ風に寄る。",
+    choices:[
+      "白レースや白小物の面積・質感が強すぎて、全体がメイド服風やコスプレ風に寄る。",
+      "黒の面積が増えるほど必ず甘ロリ化し、ゴシック感が消える。",
+      "白を使った時点でクラシカルではなくなり、必ずパンクロリに分類される。",
+      "黒と白の比率を完全に50:50にしないと、ロリィタの定義から外れる。"
+    ],
+    exp:"黒×白は定番ですが、白の使い方によってはメイド服や衣装感が強くなることがあります。素材感、レース幅、小物の統一感が重要です。"
+  },
+  {
+    tags:["コーデ","難問"],
+    q:"ゴシックロリータのコーデで『小物の格』がズレやすい例として最も近いものは？",
+    flavor:"棺桶バッグにビニール傘、これもまた人生。でも審査は厳しい。",
+    a:"重厚な別珍OPに、スポーティなナイロンバッグやカジュアルスニーカーを合わせる。",
+    choices:[
+      "重厚な別珍OPに、スポーティなナイロンバッグやカジュアルスニーカーを合わせる。",
+      "黒のJSKに黒のブラウスを合わせ、さらに黒い頭ものを選ぶ。",
+      "十字架モチーフを一点だけ入れ、他を無地で抑える。",
+      "クラシカルな柄物スカートに同系色の無地カーディガンを合わせる。"
+    ],
+    exp:"全身のテイストや素材の格が合わないと、服だけ浮くことがあります。ゴシックロリータではバッグ、靴、頭ものの質感がかなり印象を左右します。"
+  },
+  {
+    tags:["靴","小物"],
+    q:"ロリィタ文脈で『おでこ靴』に近い説明はどれ？",
+    flavor:"靴のおでこを撫でると、たぶん隣の人に距離を取られます。",
+    a:"つま先が丸く、甲がころんとした印象の靴。ストラップ付きも多い。",
+    choices:[
+      "つま先が丸く、甲がころんとした印象の靴。ストラップ付きも多い。",
+      "足首から膝下まで編み上げる、軍装由来のロングブーツ。",
+      "尖った爪先と細いピンヒールを持つ、フォーマルパンプス。",
+      "木底に金属鋲を打った、民族衣装由来のサボ型厚底靴。"
+    ],
+    exp:"おでこ靴は丸いつま先が印象的なロリィタ定番靴の一つ。甘ロリにもゴシックにも、デザイン次第で合わせられます。"
+  },
+  {
+    tags:["靴","略語"],
+    q:"『RHS』と略されることがある靴として近いものは？",
+    flavor:"RHS。リングポンプの型式っぽいですが、足元の話です。",
+    a:"Rocking Horse Shoes。前後に特徴的な厚底・木底風シルエットを持つ靴。",
+    choices:[
+      "Rocking Horse Shoes。前後に特徴的な厚底・木底風シルエットを持つ靴。",
+      "Ribbon Heel Sandals。かかとに大きなリボンが必ず付くサンダル。",
+      "Round Head Shoes。つま先が丸い靴をすべて指す総称。",
+      "Royal High Socks。王冠柄入りの膝上ソックスの略称。"
+    ],
+    exp:"RHSはRocking Horse Shoesの略として使われることがあります。ロリィタ、ゴシック、パンク寄りの装いで存在感のある足元になります。"
+  },
+  {
+    tags:["サブスタイル","判定"],
+    q:"『ゴシックロリータ』と『クラシカルロリータ』の違いを説明する文として最も妥当なのは？",
+    flavor:"黒ければ全部ゴシック、茶色ければ全部クラシカル。そんな平和な世界は滅びました。",
+    a:"ゴシックは退廃感・宗教的/暗黒的モチーフなどを取り入れやすく、クラシカルは上品で歴史服的・落ち着いた印象に寄りやすい。",
+    choices:[
+      "ゴシックは退廃感・宗教的/暗黒的モチーフなどを取り入れやすく、クラシカルは上品で歴史服的・落ち着いた印象に寄りやすい。",
+      "ゴシックは必ず黒のみ、クラシカルは必ず茶色のみで、色以外の違いは存在しない。",
+      "ゴシックは必ずパンク小物を使い、クラシカルはパニエを絶対に使わない。",
+      "ゴシックは男性服、クラシカルは女性服という性別分類で分かれている。"
+    ],
+    exp:"サブスタイルは色だけでなく、モチーフ・素材・シルエット・小物の方向性で決まります。黒のクラシカルもあれば、黒以外のゴシック寄りもあります。"
+  },
+  {
+    tags:["サブスタイル","罠"],
+    q:"『ゴスパン』寄りの要素として最も強いものは？",
+    flavor:"急に安全ピンが会議に参加してきました。",
+    a:"スタッズ、チェーン、ハーネス感、ダメージ表現などパンク要素を強く混ぜる。",
+    choices:[
+      "スタッズ、チェーン、ハーネス感、ダメージ表現などパンク要素を強く混ぜる。",
+      "生成りレース、花柄、麦わら帽子を中心に田園的な雰囲気を作る。",
+      "ロココ調の淡色プリントと大きなリボンで甘さを最大化する。",
+      "無地リネンと低彩度ブラウンで森ガール風にまとめる。"
+    ],
+    exp:"ゴスパンはゴシックとパンクの要素が混ざる方向。ロリィタの形を保つ場合もありますが、金具や辛口ディテールが入りやすいです。"
+  },
+  {
+    tags:["サブスタイル","甘辛"],
+    q:"『甘ロリ』との差が出やすい要素として、ゴシックロリータ側に寄るものはどれ？",
+    flavor:"いちご柄を全部黒くしたらゴシック、という力技は今日だけ禁止です。",
+    a:"十字架、薔薇、蝙蝠、燭台、棺桶などの暗め・宗教的・退廃的モチーフ。",
+    choices:[
+      "十字架、薔薇、蝙蝠、燭台、棺桶などの暗め・宗教的・退廃的モチーフ。",
+      "キャンディ、マカロン、ユニコーン、パステル星柄などの甘いモチーフ。",
+      "麦、野花、生成りコットン、かごバッグなどの自然派モチーフ。",
+      "水兵襟、碇、ボーダー、白紺配色などのマリンモチーフ。"
+    ],
+    exp:"ゴシックロリータは暗め・荘厳・退廃的なモチーフが入りやすいです。ただし薔薇や十字架を入れれば必ず完成、というわけではありません。"
+  },
+  {
+    tags:["和製英語","注意"],
+    q:"ロリィタファッションにおける『ロリータ』という語の扱いとして最も適切なのは？",
+    flavor:"ここは大事。かわいい服文化の話であって、変な方向へ行くと即閉廷です。",
+    a:"日本のファッション文化上の呼称であり、少女趣味・人形的・歴史服的な衣装様式を指す文脈で使われる。",
+    choices:[
+      "日本のファッション文化上の呼称であり、少女趣味・人形的・歴史服的な衣装様式を指す文脈で使われる。",
+      "年齢や性的意味を直接表す用語として、服飾では必ずその意味で使われる。",
+      "ゴシック音楽を聴く人だけが着られる制服の公式名称である。",
+      "黒い服だけを指す和製英語で、フリルやパニエとは無関係である。"
+    ],
+    exp:"服飾文化としてのロリィタは、歴史服・人形的・装飾的なファッション文脈の語です。性的な意味づけとは切り分けて扱うのが適切です。"
+  },
+  {
+    tags:["着こなし","ブラウス"],
+    q:"JSKに合わせるブラウス選びで、首元の印象を最も変えやすい要素はどれ？",
+    flavor:"ブラウスは脇役ではありません。むしろ首元の陰謀担当です。",
+    a:"襟型、ジャボ・リボンの有無、袖やカフスのレース量。",
+    choices:[
+      "襟型、ジャボ・リボンの有無、袖やカフスのレース量。",
+      "洗濯表示タグの位置と、替えボタンの袋の大きさ。",
+      "裏地の色だけ。表から見える要素はほぼ関係しない。",
+      "スカート丈。ブラウス選びでは首元や袖より丈だけが重要。"
+    ],
+    exp:"JSKではブラウスが首元・袖口に強く見えるため、襟やジャボ、カフスで印象が大きく変わります。"
+  },
+  {
+    tags:["季節","実用"],
+    q:"夏場のゴシックロリータで、重厚感を保ちつつ暑苦しさを減らす発想として妥当なのは？",
+    flavor:"真夏に別珍フル装備。精神は強い。でも体温計が先に泣きます。",
+    a:"黒でも薄手素材や透け感のある袖、控えめなレース量、軽いパニエを選ぶ。",
+    choices:[
+      "黒でも薄手素材や透け感のある袖、控えめなレース量、軽いパニエを選ぶ。",
+      "必ず別珍・厚手ゴブラン・総裏地にし、通気性は気合で解決する。",
+      "パニエを三枚重ねれば風が通り、涼しさが最大化する。",
+      "白小物を一点でも入れると夏服扱いになり、素材は何でもよい。"
+    ],
+    exp:"黒を使いつつ、素材の厚みや通気性、袖の透け感、パニエの軽さで季節対応できます。見た目の重厚感と実用性のバランスが大事です。"
+  },
+  {
+    tags:["保管","実務"],
+    q:"レースやリボンが多い服の保管で、最も避けたい状態はどれ？",
+    flavor:"クローゼットの中で薔薇がミイラ化する瞬間です。",
+    a:"湿気が多く、重い服を詰め込み、装飾が潰れたまま長期間放置する。",
+    choices:[
+      "湿気が多く、重い服を詰め込み、装飾が潰れたまま長期間放置する。",
+      "ハンガーにかける前に、洗濯表示を確認する。",
+      "取り外せるリボンやアクセサリーを分けて保管する。",
+      "防虫や湿気対策をしつつ、形崩れしないよう余裕を持たせる。"
+    ],
+    exp:"湿気・圧迫・長期放置は装飾の型崩れや劣化につながります。素材によってはハンガー跡や重みも注意が必要です。"
+  },
+  {
+    tags:["マナー","文化"],
+    q:"お茶会や撮影イベントで、ロリィタ服を着ている人への接し方として最も適切なのは？",
+    flavor:"服がすごいと触りたくなる？ その手、黒薔薇裁判所で没収です。",
+    a:"衣装や小物に勝手に触れず、写真も本人の許可を取ってから撮る。",
+    choices:[
+      "衣装や小物に勝手に触れず、写真も本人の許可を取ってから撮る。",
+      "高そうなレースは本物か確認するため、近くで触って質感を確かめる。",
+      "全身写真なら顔が入っていても許可不要で撮影してよい。",
+      "コーデの点数を初対面で採点すると、文化理解が深いと見なされる。"
+    ],
+    exp:"どんなファッションでも同じですが、無断撮影・無断接触はNG。装飾が繊細な服も多いため、距離感と確認が大事です。"
+  },
+  {
+    tags:["上級","分類"],
+    q:"次のうち、ゴシックロリータの完成度を上げる考え方として最も上級者寄りなのは？",
+    flavor:"黒を着るだけならカラスでもできます。問題は総合設計です。",
+    a:"色、素材、モチーフ、シルエット、小物の時代感をそろえ、意図的に外す場合も理由を持つ。",
+    choices:[
+      "色、素材、モチーフ、シルエット、小物の時代感をそろえ、意図的に外す場合も理由を持つ。",
+      "黒いアイテム数を最大化すれば、素材や形がバラバラでも必ず完成度が上がる。",
+      "高価なブランド品を一点入れれば、他の要素はすべて自動的にまとまる。",
+      "レース幅を大きくすればするほど、必ず上品でゴシックな印象になる。"
+    ],
+    exp:"完成度は単品の強さだけでなく、要素同士の整合性で決まります。あえて外す場合も、全体の狙いが見えると説得力が出ます。"
+  },
+  {
+    tags:["超難問","用語横断"],
+    q:"『別珍』『ベロア』『ベルベット』の話題で、最も無難な理解はどれ？",
+    flavor:"似た質感三姉妹。雑に扱うと黒い布団会議になります。",
+    a:"いずれも起毛・光沢感のある素材として混同されやすいが、織りや製法・質感に違いがあり、衣装の格や季節感に影響する。",
+    choices:[
+      "いずれも起毛・光沢感のある素材として混同されやすいが、織りや製法・質感に違いがあり、衣装の格や季節感に影響する。",
+      "三つは完全に同じ素材名で、国による呼び方の違いだけである。",
+      "別珍だけが夏向け素材で、ベロアとベルベットは必ずパニエ専用素材である。",
+      "ベルベットはレースの一種、ベロアは靴底、別珍は頭ものを指す。"
+    ],
+    exp:"起毛感・光沢感で似た印象になりやすい素材群ですが、厳密には同一ではありません。ゴシックロリータでは季節感や重厚感を左右します。"
+  },
+  {
+    tags:["超難問","総合判定"],
+    q:"『黒無地JSK＋白ブラウス＋黒パニエ＋黒おでこ靴』に、最も“ゴシックロリータらしさ”を補強しやすい追加は？",
+    flavor:"ここから先は、足し算ではなく呪術的バランスです。",
+    a:"黒レースのヘッドドレス、十字架や薔薇の控えめなアクセ、素材感の合うバッグ。",
+    choices:[
+      "黒レースのヘッドドレス、十字架や薔薇の控えめなアクセ、素材感の合うバッグ。",
+      "蛍光色のスポーツリュック、大判ロゴキャップ、厚手のスウェットパーカー。",
+      "麦わら帽子、かごバッグ、生成りエプロン、野花モチーフのブローチ。",
+      "全身をパステルピンク小物で埋め、キャンディ柄ソックスを合わせる。"
+    ],
+    exp:"黒無地ベースなら、頭もの・アクセ・バッグでゴシック性を補強できます。素材やモチーフを合わせると、衣装感だけでなくコーデとしてまとまります。"
+  }
+];
+
+let questions = [];
+let idx = 0, score = 0, streak = 0;
+let answered = false;
+let review = [];
+
+const $ = id => document.getElementById(id);
+
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function startGame(shuffleQuestions=false){
+  questions = shuffleQuestions ? shuffle(masterQuestions) : [...masterQuestions];
+  idx = 0; score = 0; streak = 0; review = [];
+  $("start").classList.remove("active");
+  $("result").classList.remove("active");
+  $("quiz").classList.add("active");
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered = false;
+  const item = questions[idx];
+  $("count").textContent = `Q${idx+1} / ${questions.length}`;
+  $("score").textContent = `正解 ${score}`;
+  $("streak").textContent = `連続正解 ${streak}`;
+  $("bar").style.width = `${(idx/questions.length)*100}%`;
+  $("question").textContent = item.q;
+  $("flavor").textContent = item.flavor;
+  $("tags").innerHTML = item.tags.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join("");
+  $("explain").className = "explain";
+  $("explain").innerHTML = "";
+  $("nextBtn").style.display = "none";
+  const choices = shuffle(item.choices);
+  $("choices").innerHTML = "";
+  choices.forEach(text=>{
+    const btn = document.createElement("button");
+    btn.className = "choice";
+    btn.textContent = text;
+    btn.addEventListener("click",()=>answer(btn,text));
+    $("choices").appendChild(btn);
+  });
+}
+
+function answer(btn,text){
+  if(answered) return;
+  answered = true;
+  const item = questions[idx];
+  const ok = text === item.a;
+  if(ok){ score++; streak++; }
+  else{
+    streak = 0;
+    $("quizCard").classList.remove("shake");
+    void $("quizCard").offsetWidth;
+    $("quizCard").classList.add("shake");
+  }
+  [...document.querySelectorAll(".choice")].forEach(b=>{
+    b.disabled = true;
+    if(b.textContent === item.a) b.classList.add("correct");
+    if(b === btn && !ok) b.classList.add("wrong");
+  });
+  review.push({q:item.q, chosen:text, answer:item.a, ok, exp:item.exp});
+  $("score").textContent = `正解 ${score}`;
+  $("streak").textContent = `連続正解 ${streak}`;
+  $("explain").className = "explain show";
+  $("explain").innerHTML = `
+    <div class="judge" style="color:${ok?'var(--good)':'var(--bad)'}">${ok?'正解：黒薔薇が咲きました':'不正解：パニエが逆さまです'}</div>
+    <div><b>正解：</b>${escapeHtml(item.a)}</div>
+    <div style="margin-top:8px">${escapeHtml(item.exp)}</div>
+  `;
+  $("nextBtn").style.display = "inline-block";
+  $("bar").style.width = `${((idx+1)/questions.length)*100}%`;
+}
+
+function next(){
+  idx++;
+  if(idx >= questions.length) showResult();
+  else renderQuestion();
+}
+
+function showResult(){
+  $("quiz").classList.remove("active");
+  $("result").classList.add("active");
+  const pct = Math.round(score / questions.length * 100);
+  $("finalScore").textContent = `${score}/${questions.length}`;
+  let rank, text;
+  if(pct >= 90){
+    rank = "SSS：漆黒の大聖堂クローゼット管理人";
+    text = "用語・素材・構造までかなり見えています。もう服を見ただけで『これはシャーリングの位置が…』とか言い出す危険域です。";
+  }else if(pct >= 75){
+    rank = "S：黒薔薇お茶会の参謀";
+    text = "かなり強いです。基本用語だけでなく、素材と小物の格まで読めています。あとはレース沼に沈むだけです。";
+  }else if(pct >= 55){
+    rank = "A：JSKとOPを見分ける旅人";
+    text = "十分マニアックです。ところどころ黒い霧が出ていますが、解説を読むほど急に伸びるタイプです。";
+  }else if(pct >= 35){
+    rank = "B：パニエを持った迷子の貴族";
+    text = "雰囲気は掴めています。ただ、似た用語にかなり惑わされています。まずは服の構造・素材・小物の3軸で見ると強くなります。";
+  }else{
+    rank = "C：黒い服を着た一般通行カラス";
+    text = "まだ入口です。でも入口に立った時点で沼は勝ちです。まずJSK、OP、パニエ、ヘッドドレス、レース種別から押さえましょう。";
+  }
+  $("rank").textContent = rank;
+  $("rankText").textContent = text;
+  $("review").innerHTML = review.map((r,i)=>`
+    <div class="reviewItem">
+      <b>Q${i+1}. ${escapeHtml(r.q)}</b><br>
+      <span style="color:${r.ok?'var(--good)':'var(--bad)'}">${r.ok?'正解':'不正解'}</span><br>
+      <span class="small">あなたの回答：</span>${escapeHtml(r.chosen)}<br>
+      <span class="small">正解：</span>${escapeHtml(r.answer)}<br>
+      <span class="small">${escapeHtml(r.exp)}</span>
+    </div>
+  `).join("");
+}
+
+function copyResult(){
+  const text = `黒薔薇ゴシックロリータ沼検定：${score}/${questions.length}問正解！ ランク：${$("rank").textContent}`;
+  navigator.clipboard?.writeText(text).then(()=>{
+    $("copyBtn").textContent = "コピーしました";
+    setTimeout(()=>$("copyBtn").textContent="結果をコピー",1200);
+  }).catch(()=>{
+    alert(text);
+  });
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, s => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[s]));
+}
+
+$("startBtn").addEventListener("click",()=>startGame(false));
+$("shuffleBtn").addEventListener("click",()=>startGame(true));
+$("nextBtn").addEventListener("click",next);
+$("retryBtn").addEventListener("click",()=>startGame(true));
+$("copyBtn").addEventListener("click",copyResult);
+</script>
+</body>
+</html>
